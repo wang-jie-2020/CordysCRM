@@ -110,7 +110,7 @@ approval_resource_snapshot   编辑前快照，驳回/撤回时回滚用（只�
 | --- | --- |
 | `id` | 主键 |
 | `name` | 待办、消息、日志里显示的单据名 |
-| `owner` | 单据归属人：评论要通知他，数据权限按他算，负责人变更要认这个字段 |
+| `owner` | 单据归属人：评论要通知他，数据权限按他算 |
 | `organization_id` | 查负责人时限定组织，并核对资源属于哪个组织 |
 | `approval_status` | 审批状态回写、状态权限过滤 |
 | `approved` | **历史上是否审批通过过**；编辑时机降级判定依赖它 |
@@ -121,7 +121,7 @@ approval_resource_snapshot   编辑前快照，驳回/撤回时回滚用（只�
 
 `name` 管显示。提审时读一次存进审批实例做快照，之后待办、已办、评论列表都读快照，不再查业务表。读不到的后果是列表里显示「资源不存在」；删除路径拼审批意见时没兜底，会直接抛异常。
 
-`owner` 管归属。流程里所有"这条单据跟谁有关"的判断都落到它。别人在单据下评论，除了被 @ 的人，还要额外通知负责人；一个既不是提审人、不是审批人、也没被抄送的人想打开审批详情，系统用 `owner` 套他的数据范围（全部 / 本部门 / 只看自己）来决定能不能看；负责人被批量转移时，系统也要靠这个字段名认出"改的是负责人，该触发重新审批"。
+`owner` 管归属。流程里所有"这条单据跟谁有关"的判断都落到它。别人在单据下评论，除了被 @ 的人，还要额外通知负责人；一个既不是提审人、不是审批人、也没被抄送的人想打开审批详情，系统用 `owner` 套他的数据范围（全部 / 本部门 / 只看自己）来决定能不能看。批量转移负责人不读这一列。客户、线索、商机的转移接口调用 `batchTransferTriggerApproval`，把业务字段 key `owner` 写入 `updateFields`，条件节点靠它匹配。判定规则见 4.1。
 
 `organization_id` 只做两件事：查负责人时限定组织，以及各业务模块读资源时核对它属于当前组织。对不上就当资源不存在。审批模块自己的实例、任务、评论隔离不用这一列，靠的是审批流版本表上的组织字段。
 
@@ -130,7 +130,7 @@ approval_resource_snapshot   编辑前快照，驳回/撤回时回滚用（只�
 | 列 | 读取位置 |
 | --- | --- |
 | `name` | `ApprovalResourceService.initInstance` 存快照；`ApprovalActionService` 拼日志和通知；删除路径 `HitApprovalAspect` |
-| `owner` | `ApprovalCommentNoticeService.sendNotice`；`hasViewPermission`（详情）和 `hasInstanceViewPermission`（历史实例）→ `ResourceAccessContextProvider` → `DataScopeService`；`batchTransferTriggerApproval` |
+| `owner` | `ApprovalCommentNoticeService.sendNotice`；`hasViewPermission`（详情）和 `hasInstanceViewPermission`（历史实例）→ `ResourceAccessContextProvider` → `DataScopeService` |
 | `organization_id` | `ExtApprovalInstanceMapper.getResourceOwner` 的 where；各 `ResourceAccessContextProvider.getAccessContext` / `batchGetOwnerIds` |
 
 四条容易踩的前提：
@@ -665,7 +665,7 @@ cc         每个节点的抄送人折叠成 ccNodes
 CREATE TABLE purchase (
     id              VARCHAR(32) NOT NULL,
     name            VARCHAR(255) NOT NULL,          -- 待办/通知/日志显示名
-    owner           VARCHAR(32) NOT NULL,           -- 评论通知 + 数据权限 + 负责人转移条件
+    owner           VARCHAR(32) NOT NULL,           -- 评论通知 + 数据权限
     approval_status VARCHAR(50) NOT NULL DEFAULT 'NONE',
     approved        TINYINT(1) DEFAULT 0,           -- 历史上是否通过过
     organization_id VARCHAR(32) NOT NULL,           -- 找负责人时按组织过滤

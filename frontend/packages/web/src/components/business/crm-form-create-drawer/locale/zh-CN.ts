@@ -20,4 +20,5 @@ export default {
   'crmFormCreate.drawer.invoice': '发票',
   'crmFormCreate.drawer.businessTitle': '工商抬头',
   'crmFormCreate.drawer.order': '订单',
+  'crmFormCreate.drawer.purchase': '采购单',
 };

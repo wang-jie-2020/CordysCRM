@@ -2552,6 +2552,47 @@
   ],
   "purchase": [
     {
+      "id": "name",
+      "name": "采购单名称",
+      "internalKey": "purchaseName",
+      "type": "INPUT",
+      "showLabel": true,
+      "readable": true,
+      "editable": true,
+      "fieldWidth": 1,
+      "mobile": true,
+      "rules": [
+        {
+          "key": "required"
+        }
+      ]
+    },
+    {
+      "id": "amount",
+      "name": "采购金额",
+      "internalKey": "purchaseAmount",
+      "type": "INPUT_NUMBER",
+      "showLabel": true,
+      "readable": true,
+      "editable": true,
+      "fieldWidth": 1,
+      "numberFormat": "number",
+      "showThousandsSeparator": true,
+      "mobile": true
+    },
+    {
+      "id": "owner",
+      "name": "负责人",
+      "internalKey": "purchaseOwner",
+      "type": "MEMBER",
+      "hasCurrentUser": true,
+      "showLabel": true,
+      "readable": true,
+      "editable": true,
+      "fieldWidth": 1,
+      "mobile": true
+    },
+    {
       "id": "lines",
       "name": "采购明细",
       "internalKey": "purchaseLines",
